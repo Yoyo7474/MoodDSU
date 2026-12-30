@@ -29,10 +29,6 @@ Get the latest compiled APK from [**GitHub Releases →**](https://github.com/Yo
 - **Cold-storage Zstandard compression**: Compresses inactive `userdata_gsi.img` files with bundled multithreaded `zstd-jni` and verifies xxHash64 frame integrity before removing the raw image.
 - **Zero bundled images**: No `.img`, `.img.xz`, or `.zst` files are bundled in the APK.
 
-## Screenshots
-
-Screenshots will be placed in [`screenshots/`](screenshots/).
-
 ## Supported Devices
 
 MoodDSU works on **any unlocked-bootloader Android 11+ phone** with **Project Treble** and **dynamic partitions / `gsid`**.
