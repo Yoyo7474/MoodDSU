@@ -1,0 +1,42 @@
+# Gradle & Kotlin
+.gradle/
+.kotlin/
+build/
+**/build/
+/app/build/
+/hidden-api-stub/build/
+
+# IDE & OS
+*.iml
+/.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Local config & secrets (NEVER commit)
+local.properties
+*.jks
+*.keystore
+*.p12
+*.pk8
+*.pem
+*.key
+.env
+.env.*
+keystore.properties
+signing.properties
+secrets.properties
+*.prop
+
+# Build outputs & large GSI artifacts
+*.apk
+*.aab
+*.img
+*.img.xz
+*.img.gz
+*.zst
+*.part
+*.tmp

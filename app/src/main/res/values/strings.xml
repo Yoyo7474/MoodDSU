@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">MoodDSU</string>
+    <string name="notif_channel_downloads">GSI Downloads</string>
+    <string name="notif_channel_compression">Vault Compression</string>
+    <string name="notif_channel_switch">Profile Switching</string>
+</resources>

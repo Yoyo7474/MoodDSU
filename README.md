@@ -1,0 +1,125 @@
+# MoodDSU
+
+A clean, non-destructive **Android Dynamic System Updates (DSU)** manager and searchable **GSI Store** built with **Kotlin** and **Jetpack Compose (Material 3)**.
+
+MoodDSU lets you test and dual-boot Generic System Images (GSIs) on Project Treble–compatible Android 11+ devices using Android's native `gsid` / DSU framework — without flashing partitions, losing your main OS, or touching a PC.
+
+> [!IMPORTANT]
+> **Set Your Userdata Size FIRST**
+> Before installing a GSI, go to **Settings → Default Userdata Allocation** and pick the size you want (e.g., **20 GB** or **24 GB**, default **12 GB**). On non-root (**Shizuku**) setups, Android's DSU framework does **not** allow expanding guest OS storage later without deleting and reinstalling the guest OS.
+
+---
+
+## Key Features
+
+- **Zero-risk dual-booting**: Uses Android's official `gsid` / `DynamicSystemManager` / `gsi_tool` framework only. Never invokes `dd`, `fastboot`, `blockdev`, or `sgdisk`, and never writes to `/system`, `/vendor`, `/boot`, `/super`, or `/metadata`.
+- **Automatic device detection & smart GSI filtering**: Dynamically reads `Build.MANUFACTURER`, `Build.MODEL`, CPU ABI / 64-bit binder mode, A/B vs A-only layout, dynamic partitions, Project Treble, Android version, and VNDK version. Displays a live compatibility banner and auto-filters the GSI Store (`Filter: Matching My Device`) with green **Compatible** badges and mismatch warnings before downloading incompatible builds.
+- **3-Button safe controls** (hard-locked against accidental wipes):
+  - **Resume & Reboot** (green): Enables an already-installed DSU (`gsi_tool enable -s` by default) and reboots via `svc power reboot` without reinstalling or wiping userdata.
+  - **Install Fresh (Wipes Old)** (amber outlined): Always requires explicit confirmation before running `gsi_tool wipe` and starting a new install.
+  - **Delete / Discard DSU** (red): Confirms and runs `gsi_tool wipe` to free `/data` while keeping downloaded Vault archives intact.
+- **15 GB host storage reserve guard**: Checks `/data` free space via `StatFs` before downloading, importing, decompressing, packing, or allocating guest OS images.
+- **Live in-app progress**: Unified `StateFlow` displays exact stage, percentage, and byte counters (`Extracting`, `Packing DSU gzip`, `Installing to DSU`, `Downloading`, `Compressing`) directly inside the active profile card — matching the foreground notification 1-to-1.
+- **Sticky Boot Mode toggle**: Safe **One-Shot (`gsi_tool enable -s`)** is always the default so a normal reboot returns to your main OS. **Sticky mode (`gsi_tool enable`)** is gated behind an explicit toggle and confirmation dialog explaining how to return.
+- **Cold-storage Zstandard compression**: Compresses inactive `userdata_gsi.img` files with bundled multithreaded `zstd-jni` and verifies xxHash64 frame integrity before removing the raw image.
+- **Zero bundled images**: No `.img`, `.img.xz`, or `.zst` files are bundled in the APK.
+
+## Screenshots
+
+Screenshots will be placed in [`screenshots/`](screenshots/).
+
+## Compatibility
+
+| Feature | Shizuku Mode (No Root) | Root Mode (KernelSU / Magisk / APatch) |
+| :--- | :--- | :--- |
+| Host OS safety | Full (official `gsid` / `VerificationActivity`) | Full (no host partition writes) |
+| Active DSU slots | **1 active slot** (Android `gsid` limit) | Multi-slot userdata stashing into vault\* |
+| Cached `.img.xz` / `.img.gz` files | Preserved in vault across discards | Preserved in vault |
+| Install payload | Auto-extracts `.img.xz` → packs `.img.gz` with exact `KEY_SYSTEM_SIZE` | Streams raw/sparse `system_gsi.img` directly via `IDynamicSystemService` |
+| One-shot safe default | `gsi_tool enable -s` | `gsi_tool enable -s` / `setEnable(true, true)` |
+| Resume & Reboot | `gsi_tool enable [-s]` + `svc power reboot` | `setEnable(true, ...)` + `svc power reboot` |
+| Expand userdata after install | No — delete & reinstall with larger size | Reinstall with larger allocation |
+
+> \*Because MoodDSU strictly forbids writing to `/metadata`, it does not copy `/metadata/vold/metadata_encryption/gsi`. On devices with metadata encryption, restoring a stashed `userdata_gsi.img` into a fresh `gsid` slot after key rotation may prompt to re-format inside the guest OS.
+
+### Pre-seeded GSI Store Sources
+
+- `Doze-off/EvoX_treble` (Evolution X)
+- `Doze-off/Derpfest_treble` (DerpFest)
+- `Doze-off/crdroid_gsi_treble` (crDroid)
+- `Doze-off/ProjectInfinity-X_gsi` (Project Infinity X)
+- `phhusson/treble_experimentations`
+- `TrebleDroid/treble_experimentations`
+
+You can also add custom GitHub `owner/repo` entries or import local `.img` / `.img.xz` files from **Settings**.
+
+---
+
+## Step-by-Step Usage Guide
+
+1. **Install & grant privilege**
+   - Install the MoodDSU APK on an Android 11+ Project Treble device with dynamic partitions.
+   - **No root**: Install and start [Shizuku](https://github.com/RikkaApps/Shizuku) (via Wireless Debugging), then tap **Authorize Shizuku** in MoodDSU.
+   - **Rooted**: Grant superuser permission via KernelSU, Magisk, or APatch.
+2. **Set Userdata Size FIRST**
+   - Open **Settings → Default Userdata Allocation** and choose your desired size (e.g., `16 GB`, `20 GB`, `24 GB`, or `Custom`) before installing.
+   - Ensure you have enough free space above the **15 GB host reserve** shown on the Vault storage banner.
+3. **Pick a GSI from the Store**
+   - Open **GSI Store**. Keep **`Filter: Matching My Device`** ON to show compatible builds for your detected architecture, partition style, and Android version.
+   - Check the green **Compatible** badge and release notes, then tap **Download & Add**.
+4. **Install & boot**
+   - Open **My OSes (Vault)** and tap **Install to DSU** (or **Install Fresh (Wipes Old)** if replacing an existing slot).
+   - Follow the live progress bar in the profile card (in Shizuku mode, confirm the system prompt when `VerificationActivity` opens).
+   - Tap the green **Resume & Reboot** button whenever you want to boot into your saved guest OS.
+5. **Return / Exit Sticky Mode**
+   - By default (**One-Shot** mode, `gsi_tool enable -s`), a normal reboot returns straight to your main OS.
+   - If you enabled **Sticky Mode** (`gsi_tool enable`), exit via:
+     - **Pause / Disable** or **Discard DSU** inside MoodDSU, **or**
+     - **Discard** in the Android DSU system notification, **or**
+     - `adb shell gsi_tool disable` (via ADB, Shizuku, or root shell).
+
+---
+
+## FAQ
+
+- **Why isn't my phone model listed?**
+  Project Treble GSIs work across brands and models by matching CPU architecture (`arm64` / `a64` / `arm32`), partition layout (`A/B` vs `A-only`), and Android/VNDK version rather than per-device ROM lists.
+- **Will MoodDSU wipe my main OS?**
+  No. DSU runs guest OSes inside isolated files managed by Android's `gsid` daemon. MoodDSU never flashes or modifies host partitions.
+- **How do I exit Sticky Mode?**
+  Tap **Pause / Disable** or **Discard DSU** in MoodDSU, tap **Discard** in the Android DSU notification, or run `adb shell gsi_tool disable`.
+- **Can I install a DSU inside a DSU?**
+  No. Android's `gsid` blocks nested DSU installations while booted inside a guest OS. Reboot back to your main OS first.
+- **I hit GitHub API rate limits (HTTP 403/429). What should I do?**
+  GitHub limits unauthenticated requests to **60/hr**. MoodDSU uses ETag conditional caching and an Atom feed fallback automatically, and you can paste an optional free read-only **GitHub Personal Access Token (PAT)** in **Settings → GitHub API Token** to raise the limit to **5,000/hr** (stored locally only; app backups are disabled).
+
+---
+
+## Building from Source
+
+Requires **JDK 21** and Android SDK (API 35).
+
+```bash
+git clone https://github.com/Yoyo7474/MoodDSU.git
+cd MoodDSU
+export JAVA_HOME=/path/to/jdk-21
+./gradlew testDebugUnitTest assembleDebug
+```
+
+The debug APK is written to `app/build/outputs/apk/debug/app-debug.apk`.
+
+---
+
+## Credits & License
+
+- [VegaBobo/DSU-Sideloader](https://github.com/VegaBobo/DSU-Sideloader) (Apache-2.0) — Shizuku/RootService IPC patterns, `IDynamicSystemService` streaming install, `SparseInputStream`, `VerificationActivity` `.img.gz` contract, and `hidden-api-stub` design.
+- [R15Hi/Dsu-Multi-sideloader](https://github.com/R15Hi/Dsu-Multi-sideloader) (Apache-2.0) — GSI Hub repo classification concepts and rate-limit-resilient Atom feed fallback.
+
+Licensed under the **Apache License 2.0** — see [LICENSE](LICENSE) for full terms.
+
+---
+
+## More from Blueprint AI
+
+- Organization: [blueprint-ai-hq-git](https://github.com/blueprint-ai-hq-git)
+- Featured project: [Glassnet](https://github.com/blueprint-ai-hq-git/glassnet) — A transparent language model built from scratch: custom tensors, backward pass, and optimizer with no PyTorch and no pretrained weights.
