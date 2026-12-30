@@ -4,6 +4,10 @@ A clean, non-destructive **Android Dynamic System Updates (DSU)** manager and se
 
 MoodDSU lets you test and dual-boot Generic System Images (GSIs) on Project Treble–compatible Android 11+ devices using Android's native `gsid` / DSU framework — without flashing partitions, losing your main OS, or touching a PC.
 
+## Download
+
+Get the latest compiled APK from [**GitHub Releases →**](https://github.com/Yoyo7474/MoodDSU/releases/latest)
+
 > [!IMPORTANT]
 > **Requirements Before Installing**
 > 1. **Unlocked bootloader required** — third-party / custom GSIs (Evolution X, crDroid, DerpFest, Infinity X, TrebleDroid, etc.) require an **unlocked bootloader on every phone** (locked bootloaders only accept OEM/AVB-signed official GSIs).
@@ -13,7 +17,7 @@ MoodDSU lets you test and dual-boot Generic System Images (GSIs) on Project Treb
 
 ## Key Features
 
-- **Zero-risk dual-booting**: Uses Android's official `gsid` / `DynamicSystemManager` / `gsi_tool` framework only. Never invokes `dd`, `fastboot`, `blockdev`, or `sgdisk`, and never writes to `/system`, `/vendor`, `/boot`, `/super`, or `/metadata`.
+- **Non-destructive dual-booting**: Uses Android's official `gsid` / `DynamicSystemManager` / `gsi_tool` framework only. Never invokes `dd`, `fastboot`, `blockdev`, or `sgdisk`, and never writes to `/system`, `/vendor`, `/boot`, `/super`, or `/metadata`.
 - **Automatic device detection & smart GSI filtering**: Dynamically reads `Build.MANUFACTURER`, `Build.MODEL`, CPU ABI / 64-bit binder mode, A/B vs A-only layout, dynamic partitions, Project Treble, Android version, and VNDK version. Displays a live compatibility banner and auto-filters the GSI Store (`Filter: Matching My Device`) with green **Compatible** badges and mismatch warnings before downloading incompatible builds.
 - **3-Button safe controls** (hard-locked against accidental wipes):
   - **Resume & Reboot** (green): Enables an already-installed DSU (`gsi_tool enable -s` by default) and reboots via `svc power reboot` without reinstalling or wiping userdata.
@@ -44,7 +48,7 @@ MoodDSU works on **any unlocked-bootloader Android 11+ phone** with **Project Tr
 Because GSIs target Project Treble interfaces rather than specific phone models, most unlocked-bootloader devices in these families are compatible as long as MoodDSU's live banner reports **DSU Ready**:
 
 - **Google**: Pixel 4a / 5 / 6 / 7 / 8 / 9 series (`arm64-ab`)
-- **OnePlus**: OnePlus 7 / 8 / 9 / 10 / 11 / 12 series (`arm64-ab`)
+- **OnePlus**: OnePlus 7T / 8 / 9 / 10 / 11 / 12 series (`arm64-ab`) — *older non-native devices need retrofit dynamic partitions*
 - **Nothing**: Phone (1), Phone (2), Phone (2a) (`arm64-ab`)
 - **Xiaomi / POCO / Redmi**: Modern dynamic-partition models running Android 11+ (`arm64-ab`)
 - **Motorola / Sony Xperia / ASUS**: Unlocked-bootloader Treble devices (`arm64-ab`)
@@ -57,14 +61,16 @@ Because GSIs target Project Treble interfaces rather than specific phone models,
 | Feature | Shizuku Mode (No Root) | Root Mode (KernelSU / Magisk / APatch) |
 | :--- | :--- | :--- |
 | Host OS safety | Full (official `gsid` / `VerificationActivity`) | Full (no host partition writes) |
-| Active DSU slots | **1 active slot** (Android `gsid` limit) | Multi-slot userdata stashing into vault\* |
+| Active DSU slots | **1 active slot** (Android `gsid` limit) | Multi-slot userdata stashing into vault¹ |
 | Cached `.img.xz` / `.img.gz` files | Preserved in vault across discards | Preserved in vault |
 | Install payload | Auto-extracts `.img.xz` → packs `.img.gz` with exact `KEY_SYSTEM_SIZE` | Streams raw/sparse `system_gsi.img` directly via `IDynamicSystemService` |
 | One-shot safe default | `gsi_tool enable -s` | `gsi_tool enable -s` / `setEnable(true, true)` |
 | Resume & Reboot | `gsi_tool enable [-s]` + `svc power reboot` | `setEnable(true, ...)` + `svc power reboot` |
 | Expand userdata after install | No — delete & reinstall with larger size | Reinstall with larger allocation |
 
-> \*Because MoodDSU strictly forbids writing to `/metadata`, it does not copy `/metadata/vold/metadata_encryption/gsi`. On devices with metadata encryption, restoring a stashed `userdata_gsi.img` into a fresh `gsid` slot after key rotation may prompt to re-format inside the guest OS.
+> Shizuku Mode is tested end-to-end on `lemonadep`; Root Mode multi-slot stashing welcomes community testing.
+>
+> ¹ Because MoodDSU strictly forbids writing to `/metadata`, it does not copy `/metadata/vold/metadata_encryption/gsi`. On devices with metadata encryption, restoring a stashed `userdata_gsi.img` into a fresh `gsid` slot after key rotation may prompt to re-format inside the guest OS.
 
 ### Pre-seeded GSI Store Sources
 
@@ -72,7 +78,7 @@ Because GSIs target Project Treble interfaces rather than specific phone models,
 - `Doze-off/Derpfest_treble` (DerpFest)
 - `Doze-off/crdroid_gsi_treble` (crDroid)
 - `Doze-off/ProjectInfinity-X_gsi` (Project Infinity X)
-- `phhusson/treble_experimentations`
+- `phhusson/treble_experimentations` *(archived Jan 2025 — legacy Android 12 and older; use TrebleDroid for newer builds)*
 - `TrebleDroid/treble_experimentations`
 
 You can also add custom GitHub `owner/repo` entries or import local `.img` / `.img.xz` files from **Settings**.
@@ -115,6 +121,10 @@ You can also add custom GitHub `owner/repo` entries or import local `.img` / `.i
   No. DSU runs guest OSes inside isolated files managed by Android's `gsid` daemon. MoodDSU never flashes or modifies host partitions.
 - **How do I exit Sticky Mode?**
   Tap **Pause / Disable** or **Discard DSU** in MoodDSU, tap **Discard** in the Android DSU notification, or run `adb shell gsi_tool disable`.
+- **Why did the install fail even though I have more than 15 GB free?**
+  On many Android versions, Android's `gsid` enforces its own free-space threshold and rejects DSU allocations when available storage drops below **~40%** of `/data`. This limit is enforced by `gsid` itself and is separate from MoodDSU's 15 GB host reserve guard.
+- **Do debloated ROMs need any specific system app enabled?**
+  Yes — do **not** disable or uninstall **Dynamic System Updates** (`com.android.dynsystem`). MoodDSU hands Shizuku installations directly to it.
 - **Can I install a DSU inside a DSU?**
   No. Android's `gsid` blocks nested DSU installations while booted inside a guest OS. Reboot back to your main OS first.
 - **I hit GitHub API rate limits (HTTP 403/429). What should I do?**
@@ -139,8 +149,8 @@ The debug APK is written to `app/build/outputs/apk/debug/app-debug.apk`.
 
 ## Credits & License
 
-- [VegaBobo/DSU-Sideloader](https://github.com/VegaBobo/DSU-Sideloader) (Apache-2.0) — Shizuku/RootService IPC patterns, `IDynamicSystemService` streaming install, `SparseInputStream`, `VerificationActivity` `.img.gz` contract, and `hidden-api-stub` design.
-- [R15Hi/Dsu-Multi-sideloader](https://github.com/R15Hi/Dsu-Multi-sideloader) (Apache-2.0) — GSI Hub repo classification concepts and rate-limit-resilient Atom feed fallback.
+- [VegaBobo/DSU-Sideloader](https://github.com/VegaBobo/DSU-Sideloader) (Apache-2.0) — Shizuku/RootService IPC patterns, `IDynamicSystemService` streaming install, `SparseInputStream` (originally AOSP, Copyright 2019), `VerificationActivity` `.img.gz` contract, and `hidden-api-stub` design.
+- [R15Hi/Dsu-Multi-sideloader](https://github.com/R15Hi/Dsu-Multi-sideloader) (Apache-2.0) — GSI asset classification pattern and rate-limit-resilient Atom feed / `expanded_assets` fallback.
 
 Licensed under the **Apache License 2.0** — see [LICENSE](LICENSE) for full terms.
 
@@ -148,5 +158,6 @@ Licensed under the **Apache License 2.0** — see [LICENSE](LICENSE) for full te
 
 ## More from Blueprint AI
 
-- Organization: [blueprint-ai-hq-git](https://github.com/blueprint-ai-hq-git)
-- Featured project: [Glassnet](https://github.com/blueprint-ai-hq-git/glassnet) — A transparent language model built from scratch: custom tensors, backward pass, and optimizer with no PyTorch and no pretrained weights.
+- GitHub Organization: [blueprint-ai-hq-git](https://github.com/blueprint-ai-hq-git)
+- Featured Project: [GlassNet](https://github.com/blueprint-ai-hq-git/glassnet) — A transparent language model built from scratch: custom tensors, backward pass, and optimizer with no PyTorch and no pretrained weights.
+- Hugging Face: [blueprint-ai-hq-main](https://huggingface.co/blueprint-ai-hq-main)
