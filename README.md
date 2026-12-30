@@ -5,8 +5,9 @@ A clean, non-destructive **Android Dynamic System Updates (DSU)** manager and se
 MoodDSU lets you test and dual-boot Generic System Images (GSIs) on Project Treble–compatible Android 11+ devices using Android's native `gsid` / DSU framework — without flashing partitions, losing your main OS, or touching a PC.
 
 > [!IMPORTANT]
-> **Set Your Userdata Size FIRST**
-> Before installing a GSI, go to **Settings → Default Userdata Allocation** and pick the size you want (e.g., **20 GB** or **24 GB**, default **12 GB**). On non-root (**Shizuku**) setups, Android's DSU framework does **not** allow expanding guest OS storage later without deleting and reinstalling the guest OS.
+> **Requirements Before Installing**
+> 1. **Unlocked bootloader required** — third-party / custom GSIs (Evolution X, crDroid, DerpFest, Infinity X, TrebleDroid, etc.) require an **unlocked bootloader on every phone** (locked bootloaders only accept OEM/AVB-signed official GSIs).
+> 2. **Set Your Userdata Size FIRST** — go to **Settings → Default Userdata Allocation** and pick the size you want (e.g., **20 GB** or **24 GB**, default **12 GB**). On non-root (**Shizuku**) setups, Android's DSU framework does **not** allow expanding guest OS storage later without deleting and reinstalling the guest OS.
 
 ---
 
@@ -80,8 +81,9 @@ You can also add custom GitHub `owner/repo` entries or import local `.img` / `.i
 
 ## Step-by-Step Usage Guide
 
-1. **Install & grant privilege**
-   - Install the MoodDSU APK on an Android 11+ Project Treble device with dynamic partitions.
+1. **Confirm prerequisites & grant privilege**
+   - Ensure your phone has an **unlocked bootloader**, **Android 11+**, **Project Treble**, and **dynamic partitions**.
+   - Install the MoodDSU APK.
    - **No root**: Install and start [Shizuku](https://github.com/RikkaApps/Shizuku) (via Wireless Debugging), then tap **Authorize Shizuku** in MoodDSU.
    - **Rooted**: Grant superuser permission via KernelSU, Magisk, or APatch.
 2. **Set Userdata Size FIRST**
@@ -105,6 +107,8 @@ You can also add custom GitHub `owner/repo` entries or import local `.img` / `.i
 
 ## FAQ
 
+- **Do I need an unlocked bootloader?**
+  Yes. Every phone needs an **unlocked bootloader** to boot custom/third-party GSIs (Evolution X, crDroid, DerpFest, Infinity X, TrebleDroid, etc.). Locked bootloaders will reject unsigned/custom system images via Verified Boot (AVB).
 - **Why isn't my specific phone model in the Confirmed table?**
   Only devices directly tested end-to-end are listed under **Confirmed Working** above. Project Treble GSIs work across brands and models by matching CPU architecture (`arm64` / `a64` / `arm32`), partition layout (`A/B` vs `A-only`), and Android/VNDK version — check MoodDSU's top compatibility banner on your phone to confirm support, and open an issue/PR to add it!
 - **Will MoodDSU wipe my main OS?**

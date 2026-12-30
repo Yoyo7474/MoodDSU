@@ -369,6 +369,10 @@ fun SettingsScreen(
             ) {
                 Text("Help & FAQ", style = MaterialTheme.typography.titleLarge)
                 FaqEntry(
+                    question = "Do I need an unlocked bootloader?",
+                    answer = "Yes. Every phone needs an unlocked bootloader to boot custom/third-party GSIs (Evolution X, crDroid, DerpFest, Infinity X, TrebleDroid, etc.). Locked bootloaders reject them via Android Verified Boot.",
+                )
+                FaqEntry(
                     question = "Why isn't my specific phone model listed?",
                     answer = "Only end-to-end tested devices are listed in the repository README's Confirmed Working table. Project Treble GSIs work across brands and models by matching CPU architecture (arm64 / a64 / arm32), partition layout (A/B vs A-only), and Android/VNDK version — check the compatibility banner at the top of Vault or GSI Store to verify your phone.",
                 )
