@@ -369,8 +369,8 @@ fun SettingsScreen(
             ) {
                 Text("Help & FAQ", style = MaterialTheme.typography.titleLarge)
                 FaqEntry(
-                    question = "Why isn't my phone listed?",
-                    answer = "Project Treble GSIs are generic across brands and models. MoodDSU matches your phone automatically by CPU architecture (e.g., arm64 / a64 / arm32), partition layout (A/B vs A-only), and minimum Android version instead of per-model lists.",
+                    question = "Why isn't my specific phone model listed?",
+                    answer = "Only end-to-end tested devices are listed in the repository README's Confirmed Working table. Project Treble GSIs work across brands and models by matching CPU architecture (arm64 / a64 / arm32), partition layout (A/B vs A-only), and Android/VNDK version — check the compatibility banner at the top of Vault or GSI Store to verify your phone.",
                 )
                 FaqEntry(
                     question = "Will this wipe my main OS?",

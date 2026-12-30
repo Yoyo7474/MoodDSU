@@ -28,6 +28,29 @@ MoodDSU lets you test and dual-boot Generic System Images (GSIs) on Project Treb
 
 Screenshots will be placed in [`screenshots/`](screenshots/).
 
+## Supported Devices
+
+MoodDSU works on **any unlocked-bootloader Android 11+ phone** with **Project Treble** and **dynamic partitions / `gsid`**.
+
+### Confirmed Working (Tested)
+
+| Device | Codename | Host OS | Layout | Mode |
+| :--- | :--- | :--- | :--- | :--- |
+| OnePlus 9 Pro | `lemonadep` | Android 17 (LineageOS 24) | `arm64-ab` | Shizuku |
+
+### Compatible Device Families *(Community Testing Welcome)*
+
+Because GSIs target Project Treble interfaces rather than specific phone models, most unlocked-bootloader devices in these families are compatible as long as MoodDSU's live banner reports **DSU Ready**:
+
+- **Google**: Pixel 4a / 5 / 6 / 7 / 8 / 9 series (`arm64-ab`)
+- **OnePlus**: OnePlus 7 / 8 / 9 / 10 / 11 / 12 series (`arm64-ab`)
+- **Nothing**: Phone (1), Phone (2), Phone (2a) (`arm64-ab`)
+- **Xiaomi / POCO / Redmi**: Modern dynamic-partition models running Android 11+ (`arm64-ab`)
+- **Motorola / Sony Xperia / ASUS**: Unlocked-bootloader Treble devices (`arm64-ab`)
+- **Samsung Galaxy**: Unlocked-bootloader models with dynamic partitions *(some One UI builds restrict `com.android.dynsystem`; test with One-Shot mode first)*
+
+> Tested another phone? Open an issue or PR with your device name, codename, host OS, and `arch-partition` tag from MoodDSU's banner to add it to the **Confirmed Working** table!
+
 ## Compatibility
 
 | Feature | Shizuku Mode (No Root) | Root Mode (KernelSU / Magisk / APatch) |
@@ -82,8 +105,8 @@ You can also add custom GitHub `owner/repo` entries or import local `.img` / `.i
 
 ## FAQ
 
-- **Why isn't my phone model listed?**
-  Project Treble GSIs work across brands and models by matching CPU architecture (`arm64` / `a64` / `arm32`), partition layout (`A/B` vs `A-only`), and Android/VNDK version rather than per-device ROM lists.
+- **Why isn't my specific phone model in the Confirmed table?**
+  Only devices directly tested end-to-end are listed under **Confirmed Working** above. Project Treble GSIs work across brands and models by matching CPU architecture (`arm64` / `a64` / `arm32`), partition layout (`A/B` vs `A-only`), and Android/VNDK version — check MoodDSU's top compatibility banner on your phone to confirm support, and open an issue/PR to add it!
 - **Will MoodDSU wipe my main OS?**
   No. DSU runs guest OSes inside isolated files managed by Android's `gsid` daemon. MoodDSU never flashes or modifies host partitions.
 - **How do I exit Sticky Mode?**
