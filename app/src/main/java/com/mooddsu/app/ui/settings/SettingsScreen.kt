@@ -102,7 +102,7 @@ fun SettingsScreen(
                     Column {
                         Text("Settings", style = MaterialTheme.typography.headlineMedium)
                         Text(
-                            text = "MoodDSU v0.1.0 • Safety-first DSU manager",
+                            text = "MoodDSU v${com.mooddsu.app.BuildConfig.VERSION_NAME} • Safety-first DSU manager",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )

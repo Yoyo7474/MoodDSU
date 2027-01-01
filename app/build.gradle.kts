@@ -14,8 +14,8 @@ android {
         applicationId = "com.mooddsu.app"
         minSdk = 29
         targetSdk = 35
-        versionCode = 6
-        versionName = "0.2.0"
+        versionCode = 7
+        versionName = "1.0.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
@@ -23,8 +23,29 @@ android {
         }
     }
 
+    signingConfigs {
+        val keystorePath = System.getenv("MOODDSU_KEYSTORE_PATH")
+        val keystorePassword = System.getenv("MOODDSU_KEYSTORE_PASSWORD")
+        val releaseKeyAlias = System.getenv("MOODDSU_KEY_ALIAS")
+        val releaseKeyPassword = System.getenv("MOODDSU_KEY_PASSWORD")
+        if (!keystorePath.isNullOrBlank() &&
+            !keystorePassword.isNullOrBlank() &&
+            !releaseKeyAlias.isNullOrBlank() &&
+            !releaseKeyPassword.isNullOrBlank() &&
+            file(keystorePath).exists()
+        ) {
+            create("release") {
+                storeFile = file(keystorePath)
+                storePassword = keystorePassword
+                keyAlias = releaseKeyAlias
+                keyPassword = releaseKeyPassword
+            }
+        }
+    }
+
     buildTypes {
         release {
+            signingConfigs.findByName("release")?.let { signingConfig = it }
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(

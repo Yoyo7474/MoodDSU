@@ -6,7 +6,13 @@ MoodDSU lets you test and dual-boot Generic System Images (GSIs) on Project Treb
 
 ## Download
 
-Get the latest compiled APK from [**GitHub Releases →**](https://github.com/Yoyo7474/MoodDSU/releases/latest)
+Get the latest signed release APK from [**GitHub Releases →**](https://github.com/Yoyo7474/MoodDSU/releases/latest)
+
+## Screenshots
+
+| My OSes (Vault) | GSI Store | Settings | Sources & Safety |
+| :---: | :---: | :---: | :---: |
+| <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1_vault.png" width="210" alt="My OSes Vault" /> | <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2_store.png" width="210" alt="GSI Store" /> | <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3_settings_storage.png" width="210" alt="Settings Storage and Compression" /> | <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4_settings_sources.png" width="210" alt="Settings Sources and Safety" /> |
 
 > [!IMPORTANT]
 > **Requirements Before Installing**
