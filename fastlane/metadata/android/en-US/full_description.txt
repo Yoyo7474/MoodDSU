@@ -1,15 +1,15 @@
-MoodDSU is a non-destructive Android Dynamic System Updates (DSU) manager and searchable GSI Store built with Kotlin and Jetpack Compose (Material 3). It lets you download, manage, and boot Generic System Images (GSIs) using Android's official gsid framework without flashing host partitions.
+MoodDSU is a non-destructive Android DSU manager and searchable GSI Store built with Kotlin and Jetpack Compose (Material 3). Download, manage, and boot Generic System Images (GSIs) via Android's official gsid framework without flashing host partitions.
 
 Key Features
 - Non-destructive dual-booting via gsid, DynamicSystemManager, and gsi_tool. Never invokes dd, fastboot, blockdev, or sgdisk, and never writes to /system, /vendor, /boot, /super, or /metadata.
-- Automatic device detection and compatibility banner (manufacturer/model, CPU architecture and 64-bit binder mode, A/B vs A-only layout, Project Treble, dynamic partitions, Android and VNDK version).
-- Searchable GSI Store with smart auto-filtering (Filter: Matching My Device), green Compatible badges, mismatch warnings before downloading incompatible builds, release notes sheet, custom GitHub repo support, and ETag caching with Atom fallback.
-- Three-button safe controls: Resume & Reboot (green, no reinstall or wipe), Install Fresh (Wipes Old) behind a confirmation dialog, and Delete / Discard DSU (gsi_tool wipe).
-- Safe boot default: always uses one-shot single-boot (gsi_tool enable -s) so a normal reboot returns to your main OS. Sticky mode (gsi_tool enable) is gated behind an explicit toggle and confirmation dialog explaining how to return.
-- 15 GB host storage reserve guard using StatFs before downloading, importing, decompressing, packing, or allocating images.
+- Auto device detection and compatibility banner (model, ABI/64-bit binder, A/B vs A-only, Treble, dynamic partitions, Android/VNDK version).
+- Searchable GSI Store with smart auto-filter (Filter: Matching My Device), Compatible badges, mismatch warnings, release notes sheet, custom GitHub repos, and ETag caching with Atom fallback.
+- Three-button safe controls: Resume & Reboot (green, no reinstall/wipe), Install Fresh (Wipes Old) behind a confirmation dialog, and Delete / Discard DSU (gsi_tool wipe).
+- Safe boot default: one-shot single-boot (gsi_tool enable -s) returns to your main OS on normal reboot. Sticky mode (gsi_tool enable) is gated behind a toggle and confirmation dialog.
+- 15 GB host reserve guard (StatFs) before downloading, importing, decompressing, packing, or allocating images.
 - Live in-app download, XZ extraction, GZIP packing, Zstandard compression, and install progress inside each profile card.
 - Bundled multithreaded zstd-jni cold-storage compression with frame checksum verification before deleting raw userdata_gsi.img files.
-- Local .img / .img.xz import and optional locally stored GitHub PAT (5,000 req/hr instead of 60 req/hr; app backups disabled).
+- Local .img / .img.xz import and optional local GitHub PAT (5,000 req/hr vs 60 req/hr; backups disabled).
 
 Requirements
 - Android 11+ (API 30+) with Project Treble and dynamic partitions / gsid.
@@ -19,9 +19,13 @@ Requirements
 
 How to Use
 1. Authorize Shizuku or grant Root access.
-2. Open Settings and choose your desired Default Userdata Allocation (for example 20 GB or 24 GB) BEFORE installing. On non-root Shizuku setups, guest OS storage cannot be expanded later without deleting and reinstalling.
+2. Open Settings and set Default Userdata Allocation (e.g. 20 GB or 24 GB) BEFORE installing. On Shizuku, guest OS storage cannot be expanded later without deleting and reinstalling.
 3. Open GSI Store, keep "Filter: Matching My Device" enabled, and tap Download & Add on a compatible build.
-4. Return to My OSes (Vault), tap Install to DSU, confirm the system prompt in Shizuku mode, and use Resume & Reboot to boot your guest OS.
-5. Normal reboots return to your main OS in one-shot mode. To exit sticky mode, tap Pause / Disable or Discard DSU in MoodDSU, tap Discard in the DSU notification, or run: adb shell gsi_tool disable.
+4. In My OSes (Vault), tap Install to DSU, confirm the prompt in Shizuku mode, and use Resume & Reboot to boot your guest OS.
+5. Normal reboots return to your main OS in one-shot mode. To exit sticky mode, tap Pause / Disable or Discard DSU, tap Discard in the DSU notification, or run: adb shell gsi_tool disable.
 
-Note on storage limits: in addition to MoodDSU's 15 GB reserve guard, Android's gsid enforces its own free-space threshold (around 40% free on many devices).
+Storage note: beyond MoodDSU's 15 GB reserve guard, gsid enforces its own free-space limit (~40% free on many devices).
+
+Troubleshooting / Known GSI Notes
+- Calls dropping or cutting out: Not a MoodDSU bug - typically missing VoLTE/IMS inside the GSI. Fix inside the booted GSI via Settings -> Phh Treble Settings -> IMS Features (install Qualcomm IMS APK if needed, enable Request IMS Network and Force the presence of 4G Calling Setting, and dial *#*#4636#*#* to confirm preferred network type).
+- Under-display fingerprint (UDFPS): Depends on the GSI's vendor/HBM hooks (e.g., on optical sensors like OnePlus 9 Pro lemonadep, generic GSIs often fail to unlock even when lit). Use PIN/Face Unlock while testing GSIs in DSU.

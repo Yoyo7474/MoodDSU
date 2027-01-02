@@ -134,6 +134,13 @@ You can also add custom GitHub `owner/repo` entries or import local `.img` / `.i
 
 ---
 
+## Troubleshooting / Known GSI Notes
+
+- **Calls dropping or cutting out:** Not a MoodDSU bug — typically caused by missing VoLTE/IMS inside the GSI. Fix inside the booted GSI via **Settings → Phh Treble Settings → IMS Features** (install Qualcomm IMS APK if needed, enable *Request IMS Network* and *Force the presence of 4G Calling Setting*, and dial `*#*#4636#*#*` to confirm preferred network type).
+- **Under-display fingerprint (UDFPS):** Depends on the GSI's vendor/HBM hooks (e.g., on optical sensors like OnePlus 9 Pro `lemonadep`, generic GSIs often fail to unlock even when the screen illuminates). Use PIN/Face Unlock while testing GSIs in DSU.
+
+---
+
 ## Building from Source
 
 Requires **JDK 21** and Android SDK (API 35).
